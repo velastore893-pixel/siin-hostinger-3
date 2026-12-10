@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { useStore } from "@/lib/store-context";
@@ -35,6 +35,7 @@ export default function HeroSection({
     Boolean(initialHeroVideoEnabled && initialHeroVideoUrl)
   );
   const [settingsLoaded, setSettingsLoaded] = useState(hasInitialVideoConfig);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   const { language } = useStore();
 
@@ -46,6 +47,8 @@ export default function HeroSection({
     const loadHeroVideo = async () => {
       try {
         const res = await fetch("/api/settings", { cache: "no-store" });
+        if (!res.ok) throw new Error(`Settings request failed: ${res.status}`);
+
         const data = await res.json();
         const settings = data.settings || {};
 
@@ -70,6 +73,44 @@ export default function HeroSection({
       cancelled = true;
     };
   }, [hasInitialVideoConfig]);
+
+  // Explicitly request playback once the video element is mounted and ready.
+  // Muted autoplay is retained; no manual play button is shown.
+  useEffect(() => {
+    if (!settingsLoaded || !heroVideoEnabled || !heroVideoUrl) return;
+
+    const video = videoRef.current;
+    if (!video) return;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    const tryAutoplay = async () => {
+      if (videoRef.current !== video) return;
+      try {
+        await video.play();
+      } catch (error) {
+        // Some browsers may delay autoplay until media is ready. The canplay
+        // and loadeddata listeners below retry without exposing manual controls.
+        console.warn("Hero video autoplay is not ready yet:", error);
+      }
+    };
+
+    const handleReady = () => {
+      void tryAutoplay();
+    };
+
+    video.addEventListener("loadeddata", handleReady);
+    video.addEventListener("canplay", handleReady);
+    video.load();
+    void tryAutoplay();
+
+    return () => {
+      video.removeEventListener("loadeddata", handleReady);
+      video.removeEventListener("canplay", handleReady);
+    };
+  }, [settingsLoaded, heroVideoEnabled, heroVideoUrl]);
 
   // Load only the next slider image, not every slide at once.
   useEffect(() => {
@@ -112,6 +153,7 @@ export default function HeroSection({
     return (
       <section className="relative w-full overflow-hidden bg-black">
         <video
+          ref={videoRef}
           key={heroVideoUrl}
           src={heroVideoUrl}
           autoPlay
@@ -119,6 +161,7 @@ export default function HeroSection({
           playsInline
           loop
           preload="auto"
+          controls={false}
           className="block w-full h-auto object-contain bg-black"
         >
           Your browser does not support video playback.
@@ -239,6 +282,7 @@ export default function HeroSection({
     </section>
   );
 }
+
 
 
 
