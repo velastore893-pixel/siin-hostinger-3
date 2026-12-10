@@ -71,6 +71,11 @@ const sidebarLinks = [
     icon: MessageSquare,
   },
   {
+    href: "/admin/reviews",
+    label: "صور التقييمات",
+    icon: Image,
+  },
+  {
     href: "/admin/coupons",
     label: "الكوبونات",
     icon: Tag,
