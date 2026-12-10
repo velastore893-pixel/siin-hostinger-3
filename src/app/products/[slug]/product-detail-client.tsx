@@ -65,9 +65,10 @@ interface Props {
   product: Product;
   category: Category | null;
   relatedProducts: Product[];
+  reviewImages: string[];
 }
 
-function ProductDetailContent({ product, category, relatedProducts }: Props) {
+function ProductDetailContent({ product, category, relatedProducts, reviewImages }: Props) {
   const { language, settings, t } = useStore();
   const [selectedImage, setSelectedImage] = useState(0);
   const [showVideo, setShowVideo] = useState(false);
@@ -957,6 +958,21 @@ function ProductDetailContent({ product, category, relatedProducts }: Props) {
         </div>
 
       </div>
+
+      {reviewImages.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 py-10">
+          <h2 className="mb-5 text-center text-2xl font-bold">
+            {language === "ar" ? "آراء الزبناء" : "Customer reviews"}
+          </h2>
+          <div className="columns-2 md:columns-4 gap-3">
+            {reviewImages.map((src) => (
+              <a key={src} href={src} target="_blank" rel="noreferrer" className="mb-3 block break-inside-avoid">
+                <img src={src} alt={language === "ar" ? "تقييم زبون" : "Customer review"} loading="lazy" className="w-full rounded-lg border border-gray-200" />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
 
       <Footer />
     </div>
