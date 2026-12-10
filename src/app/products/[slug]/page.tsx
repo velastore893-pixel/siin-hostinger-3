@@ -1,6 +1,6 @@
 import { db } from "@/db";
-import { products, categories } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { products, categories, productReviews } from "@/db/schema";
+import { and, desc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import ProductDetailClient from "./product-detail-client";
 
@@ -35,10 +35,19 @@ export default async function ProductDetail({
           .where(eq(products.categoryId, product.categoryId))
       : [];
 
+    // A missing reviews table must not break the product page.
+    const reviews = await db
+      .select()
+      .from(productReviews)
+      .where(and(eq(productReviews.productId, product.id), eq(productReviews.isActive, true)))
+      .orderBy(desc(productReviews.id))
+      .catch(() => []);
+
     return (
       <ProductDetailClient
         product={product}
         category={category}
+        reviewImages={reviews.map((r) => r.imageUrl)}
         relatedProducts={relatedProducts.filter((p) => p.id !== product.id).slice(0, 4)}
       />
     );
