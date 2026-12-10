@@ -298,50 +298,43 @@ export async function POST(request: NextRequest) {
       process.env.TELEGRAM_BOT_TOKEN &&
       process.env.TELEGRAM_CHAT_ID
     ) {
+      const formatPrice = (price: number) =>
+        `${price.toLocaleString("en-US")} MAD`;
+
+      const deliveryText =
+        shippingCost === 0
+          ? "مجاني"
+          : formatPrice(shippingCost);
+
       const message = [
-        `🛒 طلب جديد من SIIN OFFICIEL`,
-        `━━━━━━━━━━━━━━━━━━`,
-        `🧾 رقم الطلب: ${orderNumber}`,
-        ``,
-        `👤 معلومات الزبون`,
-        `الاسم: ${customerName}`,
-        `الهاتف: ${customerPhone}`,
-        `المدينة: ${city}`,
-        `العنوان: ${shippingAddress}`,
-        ``,
-        `📦 تفاصيل الطلب`,
-        ...lineItems.map((item, index) =>
-          [
-            `${index + 1}. ${item.name}`,
-            `الكمية: ${item.quantity}`,
-            `الثمن للوحدة: ${item.price} MAD`,
-            `المقاس: ${item.size || "غير محدد"}`,
-            `اللون: ${item.color || "غير محدد"}`,
-          ].join("\n")
+        `🛒 طلب جديد فالسيت`,
+        `🧾 رقم الطلب: #${orderId}`,
+        `👤 الزبون: ${customerName}`,
+        `📞 الهاتف: ${customerPhone}`,
+        `📍 المدينة: ${city}`,
+        `🏠 العنوان: ${shippingAddress}`,
+        `📦 المنتجات:`,
+        ...lineItems.map(
+          (item) =>
+            `• ${item.name} × ${item.quantity}${
+              item.size || item.color
+                ? ` (Size: ${item.size || "-"} | Color: ${item.color || "-"})`
+                : ""
+            }`
         ),
-        ``,
-        `💰 تفاصيل الأداء`,
-        `المجموع قبل التخفيض: ${subtotal} MAD`,
-        `التوصيل: ${shippingCost} MAD`,
-        `التخفيض: ${discount} MAD`,
-        `كود التخفيض: ${couponCode || "لا يوجد"}`,
-        `المجموع النهائي: ${total} MAD`,
-        ``,
-        `📝 ملاحظات الزبون: ${
+        `💵 المجموع: ${formatPrice(total)}`,
+        `🚚 التوصيل: ${deliveryText}`,
+        `📝 ملاحظة: ${
           body.notes ? String(body.notes) : "لا توجد"
         }`,
-        `💳 طريقة الأداء: الدفع عند الاستلام (COD)`,
-        `━━━━━━━━━━━━━━━━━━`,
       ].join("\n");
 
       try {
-        const telegramResponse = await fetch(
+        const response = await fetch(
           `https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`,
           {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               chat_id: process.env.TELEGRAM_CHAT_ID,
               text: message,
@@ -349,14 +342,14 @@ export async function POST(request: NextRequest) {
           }
         );
 
-        if (!telegramResponse.ok) {
+        if (!response.ok) {
           console.error(
             "Telegram notification failed:",
-            await telegramResponse.text()
+            await response.text()
           );
         }
-      } catch (err) {
-        console.error("Telegram notification failed:", err);
+      } catch (error) {
+        console.error("Telegram notification failed:", error);
       }
     }
 
