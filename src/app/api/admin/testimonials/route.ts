@@ -1,11 +1,13 @@
-
-
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { productReviews } from "@/db/schema";
 import { eq, asc } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
+
+function getErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : String(error);
+}
 
 export async function GET() {
   try {
@@ -14,11 +16,18 @@ export async function GET() {
       .from(productReviews)
       .orderBy(asc(productReviews.sortOrder));
 
-    return NextResponse.json({ testimonials: allReviews });
+    return NextResponse.json(
+      { testimonials: allReviews },
+      { headers: { "Cache-Control": "no-store" } }
+    );
   } catch (error) {
     console.error("GET product reviews error:", error);
+
     return NextResponse.json(
-      { testimonials: [], error: "Failed to load reviews" },
+      {
+        testimonials: [],
+        error: getErrorMessage(error),
+      },
       { status: 500 }
     );
   }
@@ -45,24 +54,22 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const insertResult = await db.insert(productReviews).values({
+    await db.insert(productReviews).values({
       productId,
       imageUrl,
       isActive: body.isActive !== false,
       sortOrder: Number(body.sortOrder) || 0,
     });
 
-    const [review] = await db
-      .select()
-      .from(productReviews)
-      .where(eq(productReviews.id, Number(insertResult[0].insertId)))
-      .limit(1);
-
-    return NextResponse.json({ success: true, testimonial: review });
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error("POST product review error:", error);
+
     return NextResponse.json(
-      { success: false, error: "Failed to add review" },
+      {
+        success: false,
+        error: getErrorMessage(error),
+      },
       { status: 500 }
     );
   }
@@ -89,23 +96,27 @@ export async function PUT(request: NextRequest) {
 
     if (body.productId !== undefined) {
       const productId = Number(body.productId);
+
       if (!Number.isInteger(productId) || productId <= 0) {
         return NextResponse.json(
           { success: false, error: "Valid product ID required" },
           { status: 400 }
         );
       }
+
       updateData.productId = productId;
     }
 
     if (body.imageUrl !== undefined) {
       const imageUrl = String(body.imageUrl).trim();
+
       if (!imageUrl) {
         return NextResponse.json(
           { success: false, error: "Review image required" },
           { status: 400 }
         );
       }
+
       updateData.imageUrl = imageUrl;
     }
 
@@ -129,17 +140,12 @@ export async function PUT(request: NextRequest) {
       .set(updateData)
       .where(eq(productReviews.id, id));
 
-    const [updated] = await db
-      .select()
-      .from(productReviews)
-      .where(eq(productReviews.id, id))
-      .limit(1);
-
-    return NextResponse.json({ success: true, testimonial: updated });
+    return NextResponse.json({ success: true });
   } catch (error) {
     console.error("PUT product review error:", error);
+
     return NextResponse.json(
-      { success: false, error: "Failed to update review" },
+      { success: false, error: getErrorMessage(error) },
       { status: 500 }
     );
   }
@@ -164,8 +170,9 @@ export async function DELETE(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("DELETE product review error:", error);
+
     return NextResponse.json(
-      { success: false, error: "Failed to delete review" },
+      { success: false, error: getErrorMessage(error) },
       { status: 500 }
     );
   }
