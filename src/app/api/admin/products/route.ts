@@ -1,6 +1,9 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { products } from "@/db/schema";
 import { eq } from "drizzle-orm";
+
+export const dynamic = "force-dynamic";
 
 async function getDb() {
   if (!process.env.DB_HOST) {
@@ -13,15 +16,18 @@ async function getDb() {
 
 export async function GET() {
   try {
-    const db = await getDb();
-
-    if (!db) {
-      return NextResponse.json({ products: [] });
-    }
+    const { db } = await import("@/db");
 
     const allProducts = await db.select().from(products);
 
-    return NextResponse.json({ products: allProducts });
+    return NextResponse.json(
+      { products: allProducts },
+      {
+        headers: {
+          "Cache-Control": "no-store, no-cache, must-revalidate",
+        },
+      }
+    );
   } catch (error) {
     console.error("Failed to fetch products:", error);
 
@@ -69,10 +75,7 @@ export async function POST(request: NextRequest) {
         sizes: body.sizes || [],
         colors: body.colors || [],
         stock: Number(body.stock) || 0,
-
-        // Per-product discount for every extra item after the first.
         quantityDiscount,
-
         isActive: body.isActive !== false && body.isActive !== "false",
         isFeatured:
           body.isFeatured === true || body.isFeatured === "true",
@@ -80,9 +83,13 @@ export async function POST(request: NextRequest) {
           body.isNewArrival === true || body.isNewArrival === "true",
         material: body.material || null,
         materialAr: body.materialAr || null,
-      })
-      ;
-    const [product] = await db.select().from(products).where(eq(products.id, Number(insertResult[0].insertId))).limit(1);
+      });
+
+    const [product] = await db
+      .select()
+      .from(products)
+      .where(eq(products.id, Number(insertResult[0].insertId)))
+      .limit(1);
 
     return NextResponse.json({
       success: true,
@@ -133,10 +140,7 @@ export async function PUT(request: NextRequest) {
       sizes?: string[];
       colors?: { name: string; hex: string }[];
       stock?: number;
-
-      // Per-product quantity discount.
       quantityDiscount?: number;
-
       isActive?: boolean;
       isFeatured?: boolean;
       isNewArrival?: boolean;
@@ -237,9 +241,13 @@ export async function PUT(request: NextRequest) {
     await db
       .update(products)
       .set(updateObj)
+      .where(eq(products.id, Number(id)));
+
+    const [updated] = await db
+      .select()
+      .from(products)
       .where(eq(products.id, Number(id)))
-      ;
-    const [updated] = await db.select().from(products).where(eq(products.id, Number(id))).limit(1);
+      .limit(1);
 
     return NextResponse.json({
       success: true,
@@ -292,5 +300,6 @@ export async function DELETE(request: NextRequest) {
     );
   }
 }
+
 
 
