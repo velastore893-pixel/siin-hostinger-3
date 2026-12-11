@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -41,27 +40,53 @@ export default function TestimonialsClient() {
     setLoading(true);
 
     try {
-      const [reviewsRes, productsRes] = await Promise.all([
-        fetch("/api/admin/testimonials", { cache: "no-store" }),
-        fetch("/api/admin/products", { cache: "no-store" }),
-      ]);
-
-      const reviewsData = await reviewsRes.json();
-      const productsData = await productsRes.json();
-
-      if (!reviewsRes.ok) {
-        throw new Error("تعذر تحميل التقييمات");
-      }
+      const productsRes = await fetch("/api/admin/products", {
+        cache: "no-store",
+      });
 
       if (!productsRes.ok) {
         throw new Error("تعذر تحميل المنتجات");
       }
 
-      setTestimonials(reviewsData.testimonials || []);
-      setProducts(productsData.products || []);
+      const productsData = await productsRes.json();
+      const productsList = Array.isArray(productsData)
+        ? productsData
+        : Array.isArray(productsData.products)
+          ? productsData.products
+          : [];
+
+      setProducts(productsList);
+
+      try {
+        const reviewsRes = await fetch("/api/admin/testimonials", {
+          cache: "no-store",
+        });
+
+        if (!reviewsRes.ok) {
+          throw new Error("تعذر تحميل التقييمات");
+        }
+
+        const reviewsData = await reviewsRes.json();
+
+        setTestimonials(
+          Array.isArray(reviewsData.testimonials)
+            ? reviewsData.testimonials
+            : []
+        );
+      } catch (reviewsError) {
+        console.error("Testimonials loading error:", reviewsError);
+        setTestimonials([]);
+        alert("تم تحميل المنتجات، لكن تعذر تحميل صور التقييمات.");
+      }
     } catch (error) {
-      console.error(error);
-      alert("وقع مشكل أثناء تحميل البيانات");
+      console.error("Products loading error:", error);
+      setProducts([]);
+      setTestimonials([]);
+      alert(
+        error instanceof Error
+          ? error.message
+          : "وقع مشكل أثناء تحميل المنتجات"
+      );
     } finally {
       setLoading(false);
     }
@@ -116,7 +141,6 @@ export default function TestimonialsClient() {
     setSaving(true);
 
     try {
-      // رفع الصورة
       const uploadForm = new FormData();
       uploadForm.append("file", selectedFile);
 
@@ -131,7 +155,6 @@ export default function TestimonialsClient() {
         throw new Error(uploadData.error || "فشل رفع الصورة");
       }
 
-      // حفظ التقييم وربطه بالمنتج
       const saveRes = await fetch("/api/admin/testimonials", {
         method: "POST",
         headers: {
