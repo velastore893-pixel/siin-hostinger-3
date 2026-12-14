@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -164,38 +165,6 @@ function StoreHome({
         }
       />
 
-      {/* Categories */}
-      {mainCategories.length > 0 && (
-        <section className="py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2
-                className="text-3xl sm:text-4xl font-bold text-brand mb-4"
-                style={{
-                  fontFamily:
-                    "Playfair Display, serif",
-                }}
-              >
-                {txt.shopByCategory}
-              </h2>
-
-              <p className="text-gray-400 max-w-lg mx-auto">
-                {txt.categoryDescription}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-              {mainCategories.map((category) => (
-                <CategoryCard
-                  key={category.id}
-                  category={category}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* Featured Products */}
       {featuredProducts.length > 0 && (
         <section className="py-20 bg-white">
@@ -247,6 +216,38 @@ function StoreHome({
                     product={product}
                   />
                 ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Categories */}
+      {mainCategories.length > 0 && (
+        <section className="py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <h2
+                className="text-3xl sm:text-4xl font-bold text-brand mb-4"
+                style={{
+                  fontFamily:
+                    "Playfair Display, serif",
+                }}
+              >
+                {txt.shopByCategory}
+              </h2>
+
+              <p className="text-gray-400 max-w-lg mx-auto">
+                {txt.categoryDescription}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+              {mainCategories.map((category) => (
+                <CategoryCard
+                  key={category.id}
+                  category={category}
+                />
+              ))}
             </div>
           </div>
         </section>
@@ -361,4 +362,5 @@ export default function ClientPage(
     </StoreProvider>
   );
 }
+
 
