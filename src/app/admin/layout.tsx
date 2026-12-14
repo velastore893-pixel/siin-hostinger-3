@@ -203,6 +203,7 @@ export default function AdminLayout({
           console.log("[ADMIN_LAYOUT] ADMIN_CHECK_RESULT: PASS (cookie)");
           setAuthState("authenticated");
           setIsAuthenticated(true);
+          setLoading(false);
         } else {
           console.log("[ADMIN_LAYOUT] ADMIN_CHECK_RESULT: FAIL — no token, no cookie");
           setAuthState("unauthenticated");
