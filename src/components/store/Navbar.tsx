@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -8,6 +9,8 @@ import {
   X,
   Heart,
   Globe,
+  Search,
+  ArrowUpRight,
 } from "lucide-react";
 import { useStore } from "@/lib/store-context";
 
@@ -49,25 +52,16 @@ export default function Navbar() {
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
+      setIsScrolled(window.scrollY > 35);
     };
 
     window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const navLinks = [
-    {
-      href: "/",
-      label: t("home"),
-    },
-    {
-      href: "/products",
-      label: t("shop"),
-    },
+    { href: "/", label: t("home") },
+    { href: "/products", label: t("shop") },
     {
       href: "/products?category=leather-jackets",
       label: language === "ar" ? "جاكيتات" : "Jackets",
@@ -76,10 +70,7 @@ export default function Navbar() {
       href: "/products?isFeatured=true",
       label: t("featured"),
     },
-    {
-      href: "/about",
-      label: t("about"),
-    },
+    { href: "/about", label: t("about") },
   ];
 
   const toggleLanguage = () => {
@@ -93,187 +84,134 @@ export default function Navbar() {
 
   const storeDescription =
     language === "ar"
-      ? settings.store_description_ar ||
-        settings.store_description
+      ? settings.store_description_ar || settings.store_description
       : settings.store_description;
+
+  const isArabic = language === "ar";
 
   return (
     <>
+      {/* Announcement Bar */}
+      <div className="relative z-[60] bg-black text-white">
+        <div className="max-w-[1500px] mx-auto px-4 py-2 flex items-center justify-center gap-2 text-[9px] sm:text-[10px] tracking-[0.18em] uppercase font-semibold">
+          <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+          <span>
+            {isArabic
+              ? "SIIN BRAND — اكتشف الستايل ديالك"
+              : "SIIN BRAND — DISCOVER YOUR STYLE"}
+          </span>
+          <span className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+        </div>
+      </div>
+
+      {/* Main Header */}
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          isScrolled
-            ? "bg-white/95 backdrop-blur-md shadow-lg py-2"
-            : "bg-transparent py-4"
+        className={`sticky top-0 z-50 w-full bg-white transition-shadow duration-300 ${
+          isScrolled ? "shadow-md shadow-black/5" : "border-b border-gray-100"
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between">
-            {/* Mobile Menu Button */}
+        <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="h-[70px] sm:h-[82px] flex items-center justify-between gap-4">
+
+            {/* Mobile Menu */}
             <button
-              onClick={() =>
-                setIsMobileMenuOpen(!isMobileMenuOpen)
-              }
-              className={`lg:hidden p-2 rounded-lg transition-colors ${
-                isScrolled
-                  ? "text-brand"
-                  : "text-white"
-              }`}
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="lg:hidden w-10 h-10 flex items-center justify-center text-black hover:text-orange-600 transition-colors"
               aria-label={t("menu")}
             >
-              {isMobileMenuOpen ? (
-                <X size={24} />
-              ) : (
-                <Menu size={24} />
-              )}
+              {isMobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
             </button>
 
-            {/* Logo */}
-            <button
-              onClick={handleLogoClick}
-              className="flex flex-col items-center relative"
-            >
-              {settings.logo_url ? (
-                <img
-                  src={settings.logo_url}
-                  alt={storeName}
-                  className={`object-contain transition-all duration-300 ${
-                    isScrolled
-                      ? "h-10 md:h-12"
-                      : "h-12 md:h-14"
-                  } max-w-[180px] md:max-w-[220px]`}
-                />
-              ) : (
-                <>
-                  <h1
-                    className={`text-2xl md:text-3xl font-black tracking-[0.3em] transition-colors duration-300 ${
-                      isScrolled
-                        ? "text-brand"
-                        : "text-white"
-                    }`}
-                    style={{
-                      fontFamily:
-                        "Playfair Display, serif",
-                    }}
-                  >
-                    {storeName}
-                  </h1>
-
-                  <span
-                    className={`text-[10px] tracking-[0.5em] uppercase transition-colors duration-300 ${
-                      isScrolled
-                        ? "text-accent"
-                        : "text-accent-light"
-                    }`}
-                  >
-                    {storeDescription}
-                  </span>
-                </>
-              )}
-
-              {/* Admin Hint */}
-              {showAdminHint && (
-                <span className="absolute -bottom-6 left-1/2 -translate-x-1/2 text-[10px] text-amber-500 whitespace-nowrap animate-pulse">
-                  {logoClicks < 4
-                    ? language === "ar"
-                      ? `${
-                          4 - logoClicks
-                        } ضغطات للدخول للإدارة...`
-                      : `${
-                          4 - logoClicks
-                        } clicks to admin...`
-                    : ""}
-                </span>
-              )}
-            </button>
-
-            {/* Desktop Navigation */}
+            {/* Desktop Links */}
             <div
-              className={`hidden lg:flex items-center gap-8 ${
-                language === "ar"
-                  ? "flex-row-reverse"
-                  : ""
+              className={`hidden lg:flex items-center gap-7 xl:gap-9 flex-1 ${
+                isArabic ? "flex-row-reverse" : ""
               }`}
             >
               {navLinks.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`relative font-medium text-sm tracking-wider uppercase transition-colors duration-300 group ${
-                    isScrolled
-                      ? "text-brand hover:text-accent"
-                      : "text-white/90 hover:text-white"
-                  }`}
+                  className="relative text-[11px] xl:text-xs font-bold tracking-[0.12em] uppercase text-black hover:text-orange-600 transition-colors group whitespace-nowrap"
                 >
                   {link.label}
-
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-accent transition-all duration-300 group-hover:w-full" />
+                  <span className="absolute -bottom-2 left-0 w-0 h-[2px] bg-orange-500 transition-all duration-300 group-hover:w-full" />
                 </Link>
               ))}
             </div>
 
-            {/* Right Actions */}
+            {/* Logo */}
+            <button
+              onClick={handleLogoClick}
+              className="relative flex flex-col items-center justify-center shrink-0 min-w-0"
+              aria-label="SIIN BRAND"
+            >
+              {settings.logo_url ? (
+                <img
+                  src={settings.logo_url}
+                  alt={storeName || "SIIN BRAND"}
+                  className="h-10 sm:h-12 max-w-[145px] sm:max-w-[190px] object-contain"
+                />
+              ) : (
+                <>
+                  <span className="text-[27px] sm:text-[34px] leading-none font-black tracking-[0.16em] text-black">
+                    SIIN
+                  </span>
+                  <span className="mt-1 text-[8px] sm:text-[9px] leading-none tracking-[0.48em] font-bold text-orange-600">
+                    BRAND
+                  </span>
+                </>
+              )}
+
+              {showAdminHint && (
+                <span className="absolute top-full mt-2 text-[10px] text-orange-600 whitespace-nowrap">
+                  {isArabic
+                    ? `${4 - logoClicks} ضغطات للدخول للإدارة`
+                    : `${4 - logoClicks} clicks to admin`}
+                </span>
+              )}
+            </button>
+
+            {/* Actions */}
             <div
-              className={`flex items-center gap-3 md:gap-4 ${
-                language === "ar"
-                  ? "flex-row-reverse"
-                  : ""
+              className={`flex items-center justify-end gap-2 sm:gap-4 flex-1 ${
+                isArabic ? "flex-row-reverse" : ""
               }`}
             >
-              {/* Language */}
+              <Link
+                href="/products"
+                aria-label={isArabic ? "البحث عن المنتجات" : "Search products"}
+                className="hidden sm:flex w-10 h-10 items-center justify-center text-black hover:text-orange-600 transition-colors"
+              >
+                <Search size={19} />
+              </Link>
+
               <button
                 onClick={toggleLanguage}
-                className={`p-2 rounded-lg transition-colors flex flex-col items-center ${
-                  isScrolled
-                    ? "text-brand hover:text-accent"
-                    : "text-white/80 hover:text-white"
-                }`}
-                title={
-                  language === "en"
-                    ? "Switch to Arabic"
-                    : "التبديل إلى الإنجليزية"
-                }
+                className="flex items-center gap-1.5 text-black hover:text-orange-600 transition-colors"
+                title={isArabic ? "English" : "العربية"}
               >
-                <Globe size={20} />
-
-                <span className="text-[10px] font-bold">
-                  {language === "en"
-                    ? "عربي"
-                    : "EN"}
+                <Globe size={18} />
+                <span className="text-[10px] sm:text-xs font-bold">
+                  {isArabic ? "EN" : "عربي"}
                 </span>
               </button>
 
-              {/* Wishlist */}
               <button
-                className={`p-2 rounded-lg transition-colors hidden sm:block ${
-                  isScrolled
-                    ? "text-brand hover:text-accent"
-                    : "text-white/80 hover:text-white"
-                }`}
-                aria-label={
-                  language === "ar"
-                    ? "المفضلة"
-                    : "Wishlist"
-                }
+                className="hidden sm:flex w-10 h-10 items-center justify-center text-black hover:text-orange-600 transition-colors"
+                aria-label={isArabic ? "المفضلة" : "Wishlist"}
               >
-                <Heart size={20} />
+                <Heart size={19} />
               </button>
 
-              {/* Cart */}
               <button
-                onClick={() =>
-                  setIsCartOpen(true)
-                }
-                className={`relative p-2 rounded-lg transition-colors ${
-                  isScrolled
-                    ? "text-brand hover:text-accent"
-                    : "text-white/80 hover:text-white"
-                }`}
+                onClick={() => setIsCartOpen(true)}
+                className="relative w-10 h-10 flex items-center justify-center text-black hover:text-orange-600 transition-colors"
                 aria-label={t("cart")}
               >
-                <ShoppingBag size={20} />
-
+                <ShoppingBag size={21} />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-5 h-5 bg-accent text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-bounce">
+                  <span className="absolute top-0 right-0 min-w-[17px] h-[17px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-bold flex items-center justify-center">
                     {cartCount}
                   </span>
                 )}
@@ -285,80 +223,70 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() =>
-              setIsMobileMenuOpen(false)
-            }
+        <div className="fixed inset-0 z-[70] lg:hidden">
+          <button
+            className="absolute inset-0 bg-black/60"
+            onClick={() => setIsMobileMenuOpen(false)}
+            aria-label="Close menu"
           />
 
           <div
-            className={`absolute top-0 bottom-0 w-72 bg-white shadow-2xl ${
-              language === "ar"
-                ? "right-0"
-                : "left-0"
+            className={`absolute top-0 bottom-0 w-[min(85%,360px)] bg-white shadow-2xl ${
+              isArabic ? "right-0" : "left-0"
             }`}
+            dir={isArabic ? "rtl" : "ltr"}
           >
-            <div className="p-6">
-              {/* Mobile Logo */}
-              <div className="mb-8">
-                {settings.logo_url ? (
-                  <img
-                    src={settings.logo_url}
-                    alt={storeName}
-                    className="h-12 max-w-[180px] object-contain"
-                  />
-                ) : (
-                  <>
-                    <h2
-                      className="text-xl font-black tracking-[0.2em] text-brand mb-2"
-                      style={{
-                        fontFamily:
-                          "Playfair Display, serif",
-                      }}
-                    >
-                      {storeName}
-                    </h2>
-
-                    <p className="text-xs text-gray-400">
-                      {storeDescription}
-                    </p>
-                  </>
-                )}
+            <div className="bg-black text-white px-6 py-7 flex items-center justify-between">
+              <div>
+                <div className="text-3xl font-black tracking-[0.15em]">
+                  SIIN
+                </div>
+                <div className="text-[9px] text-orange-500 font-bold tracking-[0.5em] mt-1">
+                  BRAND
+                </div>
               </div>
 
-              {/* Links */}
-              <div>
-                {navLinks.map((link) => (
+              <button
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-10 h-10 border border-white/20 flex items-center justify-center hover:bg-white hover:text-black transition-colors"
+                aria-label="Close menu"
+              >
+                <X size={21} />
+              </button>
+            </div>
+
+            <div className="px-6 py-7">
+              <p className="text-[10px] font-bold tracking-[0.25em] text-orange-600 mb-5 uppercase">
+                {isArabic ? "اكتشف SIIN" : "EXPLORE SIIN"}
+              </p>
+
+              <div className="divide-y divide-gray-100">
+                {navLinks.map((link, index) => (
                   <Link
                     key={link.href}
                     href={link.href}
-                    onClick={() =>
-                      setIsMobileMenuOpen(false)
-                    }
-                    className={`block py-3 text-brand hover:text-accent font-medium tracking-wider uppercase text-sm border-b border-gray-100 transition-colors ${
-                      language === "ar"
-                        ? "text-right"
-                        : "text-left"
-                    }`}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    className="flex items-center justify-between py-5 text-sm font-bold text-black hover:text-orange-600 transition-colors"
                   >
-                    {link.label}
+                    <span>{link.label}</span>
+                    <ArrowUpRight size={16} className="text-orange-500" />
                   </Link>
                 ))}
               </div>
 
-              {/* Language Switch */}
               <button
                 onClick={toggleLanguage}
-                className="mt-6 w-full flex items-center justify-center gap-2 border border-gray-200 rounded-xl py-3 text-sm font-semibold text-brand hover:border-accent hover:text-accent transition-colors"
+                className="mt-8 w-full flex items-center justify-center gap-3 bg-black text-white py-4 text-xs font-bold uppercase tracking-wider hover:bg-orange-500 transition-colors"
               >
-                <Globe size={18} />
-
-                {language === "en"
-                  ? "العربية"
-                  : "English"}
+                <Globe size={17} />
+                {isArabic ? "Switch to English" : "التبديل إلى العربية"}
               </button>
+
+              <div className="mt-10 pt-6 border-t border-gray-100 text-center">
+                <span className="text-[10px] tracking-[0.3em] font-bold text-gray-300">
+                  SIIN BRAND — STYLE / IDENTITY
+                </span>
+              </div>
             </div>
           </div>
         </div>
