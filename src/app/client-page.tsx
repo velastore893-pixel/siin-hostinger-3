@@ -17,10 +17,7 @@ import Footer from "@/components/store/Footer";
 import TrackingPixels from "@/components/store/TrackingPixels";
 
 import Link from "next/link";
-import {
-  ArrowRight,
-  Sparkles,
-} from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 
 interface HeroSlide {
   id: number;
@@ -40,12 +37,7 @@ interface Product {
   price: string;
   comparePrice: string | null;
   images: string[] | null;
-  colors:
-    | {
-        name: string;
-        hex: string;
-      }[]
-    | null;
+  colors: { name: string; hex: string }[] | null;
   isFeatured: boolean | null;
   isNewArrival: boolean | null;
   material: string | null;
@@ -93,36 +85,40 @@ function StoreHome({
   settings,
 }: Props) {
   const { language, t } = useStore();
+  const isArabic = language === "ar";
 
   const text = {
     en: {
-      shopByCategory: "Shop by Category",
-      categoryDescription:
-        "Explore our collections and discover designs made for every style",
-      curatedForYou: "Curated for You",
+      shopByCategory: "SHOP BY CATEGORY",
+      categoryDescription: "Explore the SIIN collections.",
+      curatedForYou: "SELECTED FOR YOU",
       featuredProducts: "Featured Products",
-      italianLeatherTitle:
-        "The Art of Italian Leather",
-      italianLeatherDescription:
-        "Each jacket is meticulously crafted from the finest Italian leather, designed to last a lifetime.",
-      shopCollection: "Shop Collection",
-      justIn: "Just In",
+      bannerSmall: "THE SIIN EXPERIENCE",
+      bannerTitle: "MORE THAN FASHION.",
+      bannerAccent: "IT'S A LIFESTYLE.",
+      bannerDescription:
+        "Designed for everyday life. Made to express your style.",
+      shopCollection: "EXPLORE COLLECTION",
+      justIn: "FRESH DROPS",
       newArrivals: "New Arrivals",
+      discover: "DISCOVER YOUR STYLE",
+      viewCollection: "VIEW COLLECTION",
     },
-
     ar: {
-      shopByCategory: "تسوقي حسب الفئة",
-      categoryDescription:
-        "اكتشف مجموعاتنا وتصاميمنا المتنوعة واختر ما يناسب أسلوبك",
-      curatedForYou: "مختار لكِ",
+      shopByCategory: "تسوق حسب الفئة",
+      categoryDescription: "اكتشف مجموعات SIIN واختر الستايل ديالك.",
+      curatedForYou: "اختياراتنا ليك",
       featuredProducts: "المنتجات المميزة",
-      italianLeatherTitle:
-        "فن الجلد الإيطالي",
-      italianLeatherDescription:
-        "كل جاكيت مصنوع بدقة من أجود الجلد الإيطالي، ومصمم ليدوم معك طويلاً.",
-      shopCollection: "تسوقي المجموعة",
+      bannerSmall: "عالم SIIN BRAND",
+      bannerTitle: "أكثر من مجرد ملابس.",
+      bannerAccent: "إنها أسلوب حياة.",
+      bannerDescription:
+        "تصاميم عصرية للحياة اليومية، عبّر على الستايل ديالك مع SIIN.",
+      shopCollection: "اكتشف المجموعة",
       justIn: "وصل حديثاً",
       newArrivals: "أحدث المنتجات",
+      discover: "اكتشف الستايل ديالك",
+      viewCollection: "اكتشف المجموعة",
     },
   };
 
@@ -140,55 +136,72 @@ function StoreHome({
         a.name.localeCompare(b.name)
     );
 
-  const arrowClass =
-    language === "ar"
-      ? "rotate-180 group-hover:-translate-x-1"
-      : "group-hover:translate-x-1";
+  const arrowClass = isArabic
+    ? "rotate-180 group-hover:-translate-x-1"
+    : "group-hover:translate-x-1";
+
+  const sectionHeading = (
+    eyebrow: string,
+    heading: string,
+    description?: string
+  ) => (
+    <div className="mb-9 sm:mb-12">
+      <div className="flex items-center gap-3 mb-3">
+        <span className="h-[2px] w-8 bg-orange-500" />
+        <span className="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-orange-600 uppercase">
+          {eyebrow}
+        </span>
+      </div>
+
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-black">
+          {heading}
+        </h2>
+
+        {description && (
+          <p className="text-sm sm:text-base text-gray-500 max-w-md leading-relaxed">
+            {description}
+          </p>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <div
-      className="min-h-screen"
-      dir={language === "ar" ? "rtl" : "ltr"}
+      className="min-h-screen bg-white text-black"
+      dir={isArabic ? "rtl" : "ltr"}
     >
       <TrackingPixels />
 
       <Navbar />
-
       <CartSidebar />
 
-      {/* Hero */}
-      <HeroSection
-        slides={slides}
-        initialHeroVideoUrl={settings.hero_slider_video_url || ""}
-        initialHeroVideoEnabled={
-          settings.hero_slider_video_enabled === "true"
-        }
-      />
+      {/* Main Hero */}
+      <div className="bg-black">
+        <HeroSection
+          slides={slides}
+          initialHeroVideoUrl={settings.hero_slider_video_url || ""}
+          initialHeroVideoEnabled={
+            settings.hero_slider_video_enabled === "true"
+          }
+        />
+      </div>
 
       {/* Featured Products */}
       {featuredProducts.length > 0 && (
-        <section className="py-20 bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
+        <section className="bg-white py-12 sm:py-20">
+          <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="flex items-center justify-between gap-4 mb-8 sm:mb-10">
               <div>
                 <div className="flex items-center gap-2 mb-2">
-                  <Sparkles
-                    size={20}
-                    className="text-accent"
-                  />
-
-                  <span className="text-accent font-medium text-sm tracking-wider uppercase">
+                  <Sparkles size={17} className="text-orange-500" />
+                  <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase text-orange-600">
                     {txt.curatedForYou}
                   </span>
                 </div>
 
-                <h2
-                  className="text-3xl sm:text-4xl font-bold text-brand"
-                  style={{
-                    fontFamily:
-                      "Playfair Display, serif",
-                  }}
-                >
+                <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-black">
                   {txt.featuredProducts}
                 </h2>
               </div>
@@ -196,56 +209,21 @@ function StoreHome({
               <Link
                 href="/products?isFeatured=true"
                 prefetch={false}
-                className="flex items-center gap-2 text-brand hover:text-accent font-medium tracking-wider uppercase text-sm transition-colors group"
+                className="group inline-flex items-center gap-2 border border-black px-3 sm:px-5 py-2.5 text-[10px] sm:text-xs font-bold uppercase tracking-wider hover:bg-black hover:text-white transition-colors"
               >
                 {t("viewAll")}
-
                 <ArrowRight
-                  size={16}
+                  size={15}
                   className={`transition-transform ${arrowClass}`}
                 />
               </Link>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-              {featuredProducts
-                .slice(0, 4)
-                .map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                  />
-                ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Categories */}
-      {mainCategories.length > 0 && (
-        <section className="py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <h2
-                className="text-3xl sm:text-4xl font-bold text-brand mb-4"
-                style={{
-                  fontFamily:
-                    "Playfair Display, serif",
-                }}
-              >
-                {txt.shopByCategory}
-              </h2>
-
-              <p className="text-gray-400 max-w-lg mx-auto">
-                {txt.categoryDescription}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-              {mainCategories.map((category) => (
-                <CategoryCard
-                  key={category.id}
-                  category={category}
+              {featuredProducts.slice(0, 4).map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
                 />
               ))}
             </div>
@@ -253,64 +231,100 @@ function StoreHome({
         </section>
       )}
 
-      {/* Banner */}
-      <section className="py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative rounded-3xl overflow-hidden bg-brand py-16 px-8 md:px-16">
-            <div className="absolute inset-0 opacity-10 pointer-events-none">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-accent rounded-full blur-3xl" />
-              <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent rounded-full blur-3xl" />
-            </div>
+      {/* Categories */}
+      {mainCategories.length > 0 && (
+        <section className="bg-[#111111] py-14 sm:py-20">
+          <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="mb-9 sm:mb-12">
+              <div className="flex items-center gap-3 mb-3">
+                <span className="h-[2px] w-8 bg-orange-500" />
+                <span className="text-[11px] sm:text-xs font-bold tracking-[0.22em] text-orange-500 uppercase">
+                  {txt.discover}
+                </span>
+              </div>
 
-            <div className="relative max-w-2xl">
-              <h2
-                className="text-4xl md:text-5xl font-bold text-white mb-4"
-                style={{
-                  fontFamily:
-                    "Playfair Display, serif",
-                }}
-              >
-                {txt.italianLeatherTitle}
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight mb-3">
+                {txt.shopByCategory}
               </h2>
 
-              <p className="text-white/70 text-lg leading-relaxed mb-8">
-                {txt.italianLeatherDescription}
+              <p className="text-sm sm:text-base text-gray-400 max-w-lg">
+                {txt.categoryDescription}
               </p>
-
-              <Link
-                href="/products?category=leather-jackets"
-                prefetch={false}
-                className="inline-flex items-center gap-3 bg-accent hover:bg-accent-dark text-white px-8 py-4 rounded-full font-semibold tracking-wider uppercase text-sm transition-all btn-shine group"
-              >
-                {txt.shopCollection}
-
-                <ArrowRight
-                  size={18}
-                  className={`transition-transform ${arrowClass}`}
-                />
-              </Link>
             </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+              {mainCategories.map((category) => (
+                <div
+                  key={category.id}
+                  className="group"
+                >
+                  <CategoryCard category={category} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Brand Statement Banner */}
+      <section className="bg-black py-16 sm:py-24 overflow-hidden relative">
+        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 blur-[100px] rounded-full pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-64 h-64 bg-orange-500/10 blur-[100px] rounded-full pointer-events-none" />
+
+        <div className="relative max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10">
+          <div className="border-y border-white/20 py-10 sm:py-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <div className="max-w-3xl">
+              <span className="text-orange-500 text-xs sm:text-sm font-bold tracking-[0.25em] uppercase">
+                {txt.bannerSmall}
+              </span>
+
+              <h2 className="mt-5 text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] text-white">
+                {txt.bannerTitle}
+                <span className="block text-orange-500 mt-2">
+                  {txt.bannerAccent}
+                </span>
+              </h2>
+
+              <p className="mt-6 text-gray-400 text-sm sm:text-lg max-w-xl leading-relaxed">
+                {txt.bannerDescription}
+              </p>
+            </div>
+
+            <Link
+              href="/products"
+              prefetch={false}
+              className="group inline-flex items-center justify-center gap-4 bg-white text-black hover:bg-orange-500 hover:text-white px-7 sm:px-9 py-4 font-bold text-xs sm:text-sm uppercase tracking-wider transition-colors shrink-0"
+            >
+              {txt.shopCollection}
+              <ArrowRight
+                size={18}
+                className={`transition-transform ${arrowClass}`}
+              />
+            </Link>
+          </div>
+
+          <div className="mt-7 flex items-center justify-between text-[10px] sm:text-xs tracking-[0.25em] text-white/40 uppercase">
+            <span>SIIN BRAND</span>
+            <span>EST. SIIN</span>
+            <span>STYLE / IDENTITY</span>
           </div>
         </div>
       </section>
 
       {/* New Arrivals */}
       {newArrivals.length > 0 && (
-        <section className="py-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-4">
+        <section className="bg-white py-14 sm:py-20">
+          <div className="max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-10">
+            <div className="flex items-end justify-between gap-4 mb-8 sm:mb-10">
               <div>
-                <span className="text-accent font-medium text-sm tracking-wider uppercase mb-2 block">
-                  {txt.justIn}
-                </span>
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="h-[2px] w-8 bg-orange-500" />
+                  <span className="text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase text-orange-600">
+                    {txt.justIn}
+                  </span>
+                </div>
 
-                <h2
-                  className="text-3xl sm:text-4xl font-bold text-brand"
-                  style={{
-                    fontFamily:
-                      "Playfair Display, serif",
-                  }}
-                >
+                <h2 className="text-2xl sm:text-4xl font-black tracking-tight text-black">
                   {txt.newArrivals}
                 </h2>
               </div>
@@ -318,49 +332,42 @@ function StoreHome({
               <Link
                 href="/products?isNewArrival=true"
                 prefetch={false}
-                className="flex items-center gap-2 text-brand hover:text-accent font-medium tracking-wider uppercase text-sm transition-colors group"
+                className="group inline-flex items-center gap-2 text-black hover:text-orange-600 text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-colors"
               >
                 {t("viewAll")}
-
                 <ArrowRight
-                  size={16}
+                  size={15}
                   className={`transition-transform ${arrowClass}`}
                 />
               </Link>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-              {newArrivals
-                .slice(0, 4)
-                .map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                  />
-                ))}
+              {newArrivals.slice(0, 4).map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                />
+              ))}
             </div>
           </div>
         </section>
       )}
 
       <TestimonialSection />
-
-      {/* Features - moved to the bottom of the homepage */}
       <FeaturesSection />
-
       <Footer />
     </div>
   );
 }
 
-export default function ClientPage(
-  props: Props
-) {
+export default function ClientPage(props: Props) {
   return (
     <StoreProvider initialSettings={props.settings}>
       <StoreHome {...props} />
     </StoreProvider>
   );
 }
+
 
 
