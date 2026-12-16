@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -35,9 +36,10 @@ export default function HeroSection({
     Boolean(initialHeroVideoEnabled && initialHeroVideoUrl)
   );
   const [settingsLoaded, setSettingsLoaded] = useState(hasInitialVideoConfig);
-  const videoRef = useRef<HTMLVideoElement>(null);
 
+  const videoRef = useRef<HTMLVideoElement>(null);
   const { language } = useStore();
+  const isArabic = language === "ar";
 
   useEffect(() => {
     if (hasInitialVideoConfig) return;
@@ -74,8 +76,6 @@ export default function HeroSection({
     };
   }, [hasInitialVideoConfig]);
 
-  // Explicitly request playback once the video element is mounted and ready.
-  // Muted autoplay is retained; no manual play button is shown.
   useEffect(() => {
     if (!settingsLoaded || !heroVideoEnabled || !heroVideoUrl) return;
 
@@ -88,11 +88,10 @@ export default function HeroSection({
 
     const tryAutoplay = async () => {
       if (videoRef.current !== video) return;
+
       try {
         await video.play();
       } catch (error) {
-        // Some browsers may delay autoplay until media is ready. The canplay
-        // and loadeddata listeners below retry without exposing manual controls.
         console.warn("Hero video autoplay is not ready yet:", error);
       }
     };
@@ -112,12 +111,12 @@ export default function HeroSection({
     };
   }, [settingsLoaded, heroVideoEnabled, heroVideoUrl]);
 
-  // Load only the next slider image, not every slide at once.
   useEffect(() => {
     if (!settingsLoaded || heroVideoEnabled || slides.length <= 1) return;
 
     const nextIndex = (currentSlide + 1) % slides.length;
     const nextImage = slides[nextIndex]?.image;
+
     if (!nextImage) return;
 
     const img = new Image();
@@ -145,7 +144,7 @@ export default function HeroSection({
 
   if (!settingsLoaded) {
     return (
-      <section className="relative w-full overflow-hidden bg-black min-h-[120px]" />
+      <section className="w-full min-h-[180px] md:min-h-[300px] bg-black" />
     );
   }
 
@@ -162,7 +161,7 @@ export default function HeroSection({
           loop
           preload="auto"
           controls={false}
-          className="block w-full h-auto object-contain bg-black"
+          className="block w-full h-auto max-h-[780px] object-contain bg-black"
         >
           Your browser does not support video playback.
         </video>
@@ -177,111 +176,149 @@ export default function HeroSection({
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-black"
-      dir={language === "ar" ? "rtl" : "ltr"}
+      className="relative w-full overflow-hidden bg-black group"
+      dir={isArabic ? "rtl" : "ltr"}
     >
-      <img
-        key={slide.id}
-        src={slideImage}
-        alt={
-          language === "ar"
-            ? slide.titleAr || slide.title || "Hero"
-            : slide.title || "Hero"
-        }
-        className="block w-full h-auto object-contain"
-        loading="eager"
-        fetchPriority="high"
-        decoding="async"
-      />
+      {/* Hero image */}
+      <div className="relative w-full overflow-hidden bg-black">
+        <img
+          key={slide.id}
+          src={slideImage}
+          alt={
+            isArabic
+              ? slide.titleAr || slide.title || "SIIN BRAND"
+              : slide.title || "SIIN BRAND"
+          }
+          className="block w-full h-auto min-h-[420px] sm:min-h-0 object-cover"
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+        />
 
-      <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent pointer-events-none" />
+        {/* Editorial dark overlay */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-black/10 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/10 pointer-events-none" />
+      </div>
 
+      {/* Hero content */}
       <div className="absolute inset-0 flex items-center">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="max-w-xl animate-[fadeIn_.5s_ease-out]">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 w-full">
+          <div
+            className={`max-w-3xl ${
+              isArabic ? "mr-0 ml-auto" : "ml-0 mr-auto"
+            }`}
+          >
+            <div className="flex items-center gap-3 mb-5 sm:mb-7">
+              <span className="w-9 sm:w-12 h-[2px] bg-orange-500" />
+              <span className="text-orange-400 text-[10px] sm:text-xs font-bold tracking-[0.35em] uppercase">
+                SIIN BRAND
+              </span>
+            </div>
+
             {(slide.title || slide.titleAr) && (
-              <h2
-                className="text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-bold text-white mb-2 sm:mb-4 leading-tight"
-                style={{ fontFamily: "Playfair Display, serif" }}
+              <h1
+                key={`title-${slide.id}`}
+                className="text-white text-4xl sm:text-6xl md:text-7xl lg:text-[90px] font-black uppercase leading-[0.98] tracking-[-0.04em] mb-5 sm:mb-7 animate-[fadeIn_.5s_ease-out]"
               >
-                {language === "ar"
+                {isArabic
                   ? slide.titleAr || slide.title
-                  : slide.title}
-              </h2>
+                  : slide.title || slide.titleAr}
+              </h1>
             )}
 
             {(slide.subtitle || slide.subtitleAr) && (
-              <p className="text-sm sm:text-lg md:text-xl text-white/80 mb-4 sm:mb-8 font-light max-w-lg">
-                {language === "ar"
+              <p
+                key={`subtitle-${slide.id}`}
+                className="text-white/75 text-sm sm:text-base md:text-lg max-w-xl leading-relaxed mb-7 sm:mb-10 font-light"
+              >
+                {isArabic
                   ? slide.subtitleAr || slide.subtitle
-                  : slide.subtitle}
+                  : slide.subtitle || slide.subtitleAr}
               </p>
             )}
 
             <Link
               href={slide.link || "/products"}
               prefetch
-              className="inline-flex items-center gap-2 sm:gap-3 bg-accent hover:bg-accent-dark text-white px-4 py-2 sm:px-8 sm:py-4 rounded-full font-semibold tracking-wider uppercase text-xs sm:text-sm transition-all duration-300 btn-shine group"
+              className="inline-flex items-center justify-center gap-4 bg-white hover:bg-orange-500 text-black hover:text-white px-7 sm:px-10 py-4 sm:py-5 text-[11px] sm:text-xs font-black tracking-[0.18em] uppercase transition-all duration-300 group/button"
             >
-              {language === "en" ? "Shop Now" : "تسوقي الآن"}
+              <span>
+                {isArabic ? "تسوق الآن" : "SHOP NOW"}
+              </span>
               <ArrowRight
-                size={18}
-                className="transition-transform group-hover:translate-x-1"
+                size={17}
+                className={`transition-transform duration-300 group-hover/button:translate-x-1 ${
+                  isArabic ? "rotate-180" : ""
+                }`}
               />
             </Link>
+
+            <div className="mt-8 sm:mt-12 flex items-center gap-3">
+              <span className="w-8 h-[2px] bg-orange-500" />
+              <span className="text-white/50 text-[9px] sm:text-[10px] tracking-[0.3em] font-semibold uppercase">
+                {isArabic ? "أسلوبك. هويتك." : "YOUR STYLE. YOUR IDENTITY."}
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
+      {/* Slider controls */}
       {slides.length > 1 && (
         <>
           <button
             type="button"
             onClick={prevSlide}
-            className="absolute left-2 sm:left-4 md:left-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white rounded-full flex items-center justify-center transition-all z-20"
             aria-label="Previous slide"
+            className="absolute left-3 sm:left-7 lg:left-10 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-12 sm:h-12 border border-white/30 text-white flex items-center justify-center bg-black/20 backdrop-blur-sm hover:bg-orange-500 hover:border-orange-500 transition-all duration-300"
           >
-            <ChevronLeft size={22} />
+            <ChevronLeft size={21} />
           </button>
 
           <button
             type="button"
             onClick={nextSlide}
-            className="absolute right-2 sm:right-4 md:right-8 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white rounded-full flex items-center justify-center transition-all z-20"
             aria-label="Next slide"
+            className="absolute right-3 sm:right-7 lg:right-10 top-1/2 -translate-y-1/2 z-20 w-9 h-9 sm:w-12 sm:h-12 border border-white/30 text-white flex items-center justify-center bg-black/20 backdrop-blur-sm hover:bg-orange-500 hover:border-orange-500 transition-all duration-300"
           >
-            <ChevronRight size={22} />
+            <ChevronRight size={21} />
           </button>
         </>
       )}
 
+      {/* Slide indicators */}
       {slides.length > 1 && (
-        <div className="absolute bottom-3 sm:bottom-8 left-1/2 -translate-x-1/2 flex gap-2 sm:gap-3 z-20">
+        <div className="absolute bottom-5 sm:bottom-9 left-1/2 -translate-x-1/2 flex items-center gap-2 sm:gap-3 z-20">
           {slides.map((_, index) => (
             <button
               key={index}
               type="button"
               onClick={() => goToSlide(index)}
-              className={`h-1 rounded-full transition-all duration-300 ${
-                index === currentSlide
-                  ? "w-8 sm:w-10 bg-accent"
-                  : "w-3 sm:w-4 bg-white/40 hover:bg-white/60"
-              }`}
               aria-label={`Go to slide ${index + 1}`}
+              className={`h-[3px] transition-all duration-300 ${
+                index === currentSlide
+                  ? "w-10 sm:w-14 bg-orange-500"
+                  : "w-4 sm:w-6 bg-white/40 hover:bg-white"
+              }`}
             />
           ))}
         </div>
       )}
 
-      <div className="absolute bottom-8 right-8 hidden lg:flex flex-col items-center gap-2 animate-bounce z-20">
-        <span className="text-white/60 text-xs tracking-widest rotate-90 origin-center mb-8">
-          {language === "en" ? "SCROLL" : "تمرير"}
-        </span>
-        <div className="w-px h-12 bg-gradient-to-b from-white/60 to-transparent" />
-      </div>
+      {/* Slide counter */}
+      {slides.length > 1 && (
+        <div className="absolute bottom-5 sm:bottom-9 right-5 sm:right-10 z-20 hidden sm:block">
+          <span className="text-white/60 text-[10px] tracking-[0.25em] font-semibold">
+            {String(currentSlide + 1).padStart(2, "0")}
+            <span className="mx-2 text-orange-500">/</span>
+            {String(slides.length).padStart(2, "0")}
+          </span>
+        </div>
+      )}
     </section>
   );
 }
+
 
 
 
